@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gezegenevi</title>
+<meta name="claude:search" content="Etkileşimli gezegenevi (planetarium, star map): seçilen gecenin ve konumun gerçek gökyüzünü çizer. Ay, gezegenler, takımyıldızlar ve meteor yağmurlarından oluşan rehberli turu izleyebilir, göğü sürükleyip yakınlaştırabilir, saati ilerletebilir, cisim arayabilirsiniz. Tam ekran koyu gece göğü, mercan rengi işaretler. Stellarium benzeri yıldız haritası.">
+<meta name="description" content="Seçtiğiniz gecenin gökyüzü ve onu gezdiren rehberli tur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;1,500;1,600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="sky" tabindex="0" role="application" aria-label="Gökyüzü haritası. Ok tuşlarıyla çevirin, artı ve eksiyle yakınlaştırın."></canvas>
+<header>
+  <div><h1 id="title">Gezegenevi</h1>
+  <p class="chips"><button id="placeBtn">Konum seç</button><button id="dateBtn">Tarih seç</button></p></div>
+  <div id="find"><input id="q" type="search" placeholder="Yıldız, gezegen, takımyıldız ara" aria-label="Gök cismi ara" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results"><ul id="results" role="listbox" hidden></ul></div>
+</header>
+<div id="tools">
+  <button id="layersBtn" aria-label="Katmanlar" aria-expanded="false" title="Katmanlar"><svg viewBox="0 0 24 24"><path d="M12 3 2 8.5 12 14l10-5.5zM2 13l10 5.5L22 13"/></svg></button>
+  <button id="zin" aria-label="Yakınlaş" title="Yakınlaş"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="zout" aria-label="Uzaklaş" title="Uzaklaş"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <div id="layers" hidden></div>
+</div>
+<aside id="card" aria-live="polite"><p id="load">Yıldız kataloğu yükleniyor…</p></aside>
+<footer>
+  <button id="run" aria-label="Geceyi hızlı oynat" title="Geceyi hızlı oynat"></button>
+  <div id="clock"><b id="hhmm">--.--</b><span id="phase"></span></div>
+  <div id="track"><div id="bar"></div><input id="slider" type="range" min="0" max="1440" step="1" aria-label="Saat"><div id="ticks"></div></div>
+  <button id="now" class="txt">Şimdi</button>
+</footer>
+<div id="redveil" hidden></div>
+<dialog id="dlg" aria-labelledby="dlgT"><form method="dialog" id="form">
+  <h2 id="dlgT">Hangi gece, nereden?</h2>
+  <label for="date">Gece</label>
+  <div class="row"><button type="button" id="prev" aria-label="Önceki gece">‹</button><input id="date" type="date" min="1800-01-01" max="2200-12-31" required><button type="button" id="next" aria-label="Sonraki gece">›</button></div>
+  <div id="quick" class="chips"></div>
+  <label for="city">Konum</label>
+  <select id="city"></select>
+  <div class="row two"><span><label for="lat">Enlem</label><input id="lat" type="number" step="any" min="-89.9" max="89.9" required></span><span><label for="lon">Boylam</label><input id="lon" type="number" step="any" min="-180" max="180" required></span></div>
+  <button type="button" id="geo" class="txt" hidden>Konumumu kullan</button><p id="geoMsg" role="status"></p>
+  <label for="dark">Gökyüzü ne kadar karanlık?</label>
+  <select id="dark"><option value="0">Şehir merkezi</option><option value="1">İlçe, banliyö</option><option value="2">Kırsal, karanlık gök</option></select>
+  <div class="row end"><button type="button" id="cancel" class="txt">Vazgeç</button><button class="go" id="apply" value="ok">Göğü göster</button></div>
+</form></dialog>
+<script src="vendor/astronomy-2.1.19.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
