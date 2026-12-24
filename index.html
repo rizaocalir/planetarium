@@ -2,12 +2,18 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gezegenevi</title>
 <meta name="claude:search" content="Etkileşimli gezegenevi (planetarium, star map): seçilen gecenin ve konumun gerçek gökyüzünü çizer. Ay, gezegenler, takımyıldızlar ve meteor yağmurlarından oluşan rehberli turu izleyebilir, göğü sürükleyip yakınlaştırabilir, saati ilerletebilir, cisim arayabilirsiniz. Tam ekran koyu gece göğü, mercan rengi işaretler. Stellarium benzeri yıldız haritası.">
 <meta name="description" content="Seçtiğiniz gecenin gökyüzü ve onu gezdiren rehberli tur.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,600;0,700;1,500;1,600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#071219">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gezegenevi">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,14 +25,15 @@
   <div id="find"><input id="q" type="search" placeholder="Yıldız, gezegen, takımyıldız ara" aria-label="Gök cismi ara" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results"><ul id="results" role="listbox" hidden></ul></div>
 </header>
 <div id="tools">
+  <button id="findBtn" aria-label="Ara" aria-expanded="false" title="Ara"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
   <button id="layersBtn" aria-label="Katmanlar" aria-expanded="false" title="Katmanlar"><svg viewBox="0 0 24 24"><path d="M12 3 2 8.5 12 14l10-5.5zM2 13l10 5.5L22 13"/></svg></button>
   <button id="zin" aria-label="Yakınlaş" title="Yakınlaş"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button id="zout" aria-label="Uzaklaş" title="Uzaklaş"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
   <button id="full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div id="layers" hidden></div>
 </div>
-<aside id="card" aria-live="polite"><p id="load">Yıldız kataloğu yükleniyor…</p></aside>
-<footer>
+<aside id="card" class="mini" aria-live="polite"><p id="load">Yıldız kataloğu yükleniyor…</p></aside>
+<footer id="sky-foot">
   <button id="run" aria-label="Geceyi hızlı oynat" title="Geceyi hızlı oynat"></button>
   <div id="clock"><b id="hhmm">--.--</b><span id="phase"></span></div>
   <div id="track"><div id="bar"></div><input id="slider" type="range" min="0" max="1440" step="1" aria-label="Saat"><div id="ticks"></div></div>

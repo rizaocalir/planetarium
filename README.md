@@ -19,6 +19,10 @@ Ardından `http://localhost:8000` adresini açın. Yayın için klasörü olduğ
 - **Serbest gezinme:** sürükleme, yakınlaştırma, arama, cisim kartları (doğuş, batış, parlaklık), saat çubuğu ve hızlı oynatma.
 - **Katmanlar:** takımyıldız çizgileri, adlar, Samanyolu, ızgara, ufuk, gün ışığı, kırmızı gece ışığı.
 
+## Telefonda uygulama olarak
+
+Site yüklenebilir bir uygulamadır (PWA) ve ilk açılıştan sonra internetsiz çalışır. Android Chrome’da Katmanlar menüsündeki **Uygulamayı yükle** düğmesi ya da tarayıcı menüsü; iPhone’da Safari’de **Paylaş › Ana Ekrana Ekle**. `data/`, `vendor/`, `fonts/` ya da `icons/` içeriği değişirse `sw.js` içindeki `V` sürümünü artırın; diğer dosyalar kendiliğinden güncellenir.
+
 ## Dosyalar
 
 | Yol | İçerik |
@@ -38,5 +42,6 @@ Hava durumu, dağ ve bina gibi engeller hesaba katılmaz. Koordinat elle girildi
 
 ## Kaynaklar
 
+- Alegreya ve Alegreya Sans yazı tipleri, SIL OFL (`fonts/LISANS.txt`)
 - [Astronomy Engine](https://github.com/cosinekitty/astronomy) 2.1.19, MIT (`vendor/`)
 - [d3-celestial](https://github.com/ofrohn/d3-celestial) yıldız, takımyıldız ve Samanyolu verisi, © 2015 Olaf Frohn, BSD (`data/LISANS-d3-celestial.txt`)

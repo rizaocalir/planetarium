@@ -5,7 +5,7 @@ let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 const S={place:null,t:Date.now(),n:null,live:false,run:false,darkness:saved.darkness??2,tour:[],i:-1,mode:'intro',sel:null,auto:!still,speak:false,isTonight:true};
 Object.assign(layers,saved.layers||{},{air:true});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({place:S.place,darkness:S.darkness,layers}))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({place:S.place,darkness:S.darkness,layers,mini:S.mini}))}catch{}};
 const fmt=(ms,o)=>new Intl.DateTimeFormat('tr-TR',{timeZone:S.place.tz,...o}).format(ms);
 const hm=ms=>ms?fmt(ms,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).replace(':','.'):'–';
 const ymd=(ms,tz=S.place.tz)=>new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);
@@ -24,7 +24,10 @@ let need=true;window.redraw=()=>{need=true};
 
 // ---- görünüm yerleşimi
 let aim={};
-function layout(jump){const c=$('card').getBoundingClientRect(),wide=W>720,top=wide?70:172,bot=wide?H-84:c.top;const x0=wide&&W>900?c.right:0;uiBoxes=['title','placeBtn','dateBtn','q','card','tools'].map(i=>$(i).getBoundingClientRect()).map(r=>[r.x,r.y,r.width,r.height]).concat([[0,H-84,W,84]]);aim={cx:(x0+W)/2,cy:(top+bot)/2,span:Math.max(200,Math.min(W-x0,(bot-top)*1.12))};if(jump)Object.assign(view,aim);need=true}
+// Telefonda kart küçük başlar; ok düğmesi açıp kapatır. Kart içeriği her yenilendiğinde düğme yeniden eklenir.
+S.mini=saved.mini??true;
+function foldUI(){const c=$('card');c.classList.toggle('mini',S.mini);c.classList.toggle('home',S.mode==='intro');let b=$('fold');if(!b){b=document.createElement('button');b.id='fold';b.innerHTML='<svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg>';c.prepend(b)}b.ariaExpanded=!S.mini;b.ariaLabel=b.title=S.mini?'Ayrıntıları aç':'Ayrıntıları gizle'}
+function layout(jump){foldUI();const c=$('card').getBoundingClientRect(),land=H<=500,wide=W>720||land,foot=H-$('sky-foot').offsetHeight,top=wide?(land?10:70):$('dateBtn').getBoundingClientRect().bottom,bot=wide?foot:S.mini?c.top:Math.max(c.top,top+180);const x0=land||W>900?c.right:0;uiBoxes=['title','placeBtn','dateBtn','q','card','tools'].map(i=>$(i).getBoundingClientRect()).filter(r=>r.width).map(r=>[r.x,r.y,r.width,r.height]).concat([[0,foot,W,H-foot]]);aim={cx:(x0+W)/2,cy:(top+bot)/2,span:Math.max(200,Math.min(W-x0,(bot-top)*1.12))};if(jump)Object.assign(view,aim);need=true}
 
 // ---- uçuş
 let fly=null;
@@ -71,7 +74,7 @@ function showStop(i,manual){
   if(i>=S.tour.length)return ending();S.i=i;S.mode='tour';stopClock();const s=S.tour[i],x=stopText(s),prev=S.t;
   if(S.n.darkest.sun>-9&&layers.air){layers.air=false;layersUI()}
   const jump=s.t-prev;const fov=s.kind==='planet'?(s.id==='Moon'?34:46):s.kind==='shower'?85:s.fov;
-  $('card').innerHTML=`<div id="prog"><i></i></div><h2>${esc(stopName(s))}</h2><p class="meta"><b>${hm(s.t)}</b>, ${dirName(s.az)} yönünde, ${height(s.alt)} (${deg(s.alt)})${jump>40*MIN?`. Saati ${hm(s.t)} yaptık; gök bu arada döndü.`:''}</p>
+  $('card').innerHTML=`<div id="prog"><i></i></div><h2>${esc(stopName(s))}</h2><p class="meta where"><b>${hm(s.t)}</b>, ${dirName(s.az)} yönünde, ${height(s.alt)} (${deg(s.alt)})${jump>40*MIN?`. Saati ${hm(s.t)} yaptık; gök bu arada döndü.`:''}</p>
   ${s.kind==='planet'?'<div class="eye"><canvas width="192" height="192" id="eye"></canvas><span id="cap"></span></div>':''}<p>${esc(x.text)}</p><p class="meta">Nasıl görülür: <b>${esc(x.see)}</b></p>
   <div class="act nav"><button class="ic" id="pv" aria-label="Önceki durak" title="Önceki durak">${I.prev}</button><button class="ic" id="pp"></button>${trVoice()?`<button class="ic" id="vo" aria-label="Sesli anlat" title="Sesli anlat" aria-pressed="${S.speak}">${I.voice}</button>`:''}<button class="go" id="nx">${i+1<S.tour.length?'Sonraki':'Turu bitir'}</button><button class="txt" id="quit" title="Durak listesi">${i+1} / ${S.tour.length}</button></div>`;
   $('card').scrollTop=0;if(s.kind==='planet')$('cap').textContent=cap(eyepiece($('eye'),s.id,s.t));ppIcon();layout();
@@ -101,13 +104,13 @@ function showObject(o,move){if(S.mode==='tour'||S.mode==='object'&&S.back>=0)S.b
   const polar=!k.r&&!k.s;rows.unshift(['Bu saatteki yeri',a.alt<0?'ufkun altında':`${dirName(a.az)}, ${deg(a.alt)} yükseklikte`]);
   if(polar)rows.push(['Doğuş ve batış',k.trAlt>0?'hiç batmaz':'buradan hiç doğmaz']);else rows.push(['Doğuş',hm(k.r)],['Batış',hm(k.s)]);if(k.trAlt>0)rows.push(['En yüksek',`${hm(k.tr)}, ${deg(k.trAlt)}`]);
   const kind=o.id==='Sun'?'Yıldız':o.id==='Moon'?'Dünya’nın uydusu':KIND[o.kind],eye=o.kind==='body'&&o.id!=='Sun';
-  $('card').innerHTML=`<h2>${esc(nameOf(o))}</h2><p class="meta">${kind}${o.see?', '+esc(o.see[0].toLocaleLowerCase('tr')+o.see.slice(1)):''}</p>${eye?'<div class="eye"><canvas width="192" height="192" id="eye"></canvas><span id="cap"></span></div>':''}<dl>${rows.map(([d,x])=>`<dt>${d}</dt><dd>${esc(x)}</dd>`).join('')}</dl>${about?`<p>${esc(about)}</p>`:''}<div class="act">${S.back>=0?'<button class="go" id="back">Tura dön</button>':''}${a.alt<0&&!(polar&&k.trAlt<0)?'<button class="go" id="when">Göründüğü saate git</button>':''}<button class="txt" id="quit">Durak listesi</button></div>`;
+  $('card').innerHTML=`<h2>${esc(nameOf(o))}</h2><p class="meta where">${a.alt<0?'Şu saatte ufkun altında':`${hm(S.t)}, ${dirName(a.az)}, ${deg(a.alt)}`}</p><p class="meta">${kind}${o.see?', '+esc(o.see[0].toLocaleLowerCase('tr')+o.see.slice(1)):''}</p>${eye?'<div class="eye"><canvas width="192" height="192" id="eye"></canvas><span id="cap"></span></div>':''}<dl>${rows.map(([d,x])=>`<dt>${d}</dt><dd>${esc(x)}</dd>`).join('')}</dl>${about?`<p>${esc(about)}</p>`:''}<div class="act">${S.back>=0?'<button class="go" id="back">Tura dön</button>':''}${a.alt<0&&!(polar&&k.trAlt<0)?'<button class="go" id="when">Göründüğü saate git</button>':''}<button class="txt" id="quit">Durak listesi</button></div>`;
   $('card').scrollTop=0;if(eye)$('cap').textContent=cap(eyepiece($('eye'),o.id,S.t));layout();
   if(move&&a.alt>-3)goTo({az:a.az,alt:Math.max(a.alt,12),fov:o.kind==='con'?55:Math.min(view.fov,50)});need=true}
 function bestTime(o){const ok=S.n.s.map(x=>({t:x.t,sun:x.sun,alt:altaz(mul(x.m,vecOf(o,x.t,S.place))).alt}));const d=ok.filter(x=>x.sun<-6);return(d.find(x=>x.alt>20)||(d.length?d:ok).reduce((a,b)=>b.alt>a.alt?b:a)).t}
 
 $('card').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;
-  if(b.dataset.i)showStop(+b.dataset.i,1);else if(id==='start'){S.auto=!still;showStop(0,1)}else if(id==='nx')showStop(S.i+1,1);else if(id==='pv')showStop(Math.max(0,S.i-1),1);
+  if(id==='fold'){S.mini=!S.mini;save();$('card').scrollTop=0;layout()}else if(b.dataset.i)showStop(+b.dataset.i,1);else if(id==='start'){S.auto=!still;showStop(0,1)}else if(id==='nx')showStop(S.i+1,1);else if(id==='pv')showStop(Math.max(0,S.i-1),1);
   else if(id==='pp'){S.auto=!S.auto;dwellAt=performance.now();ppIcon();need=true}else if(id==='vo'){S.speak=!S.speak;b.setAttribute('aria-pressed',S.speak);const s=S.tour[S.i];S.speak?say(stopName(s)+'. '+stopText(s).text):hush()}
   else if(id==='quit')intro();else if(id==='back')showStop(S.back,1);else if(id==='other')openDlg();
   else if(id==='when'){stopClock();const t=bestTime(S.sel),o=S.sel;setTime(t);showObject(o,1)}});
@@ -117,13 +120,19 @@ const fold=s=>s.replace(/[İIı]/g,'i').toLowerCase().normalize('NFD').replace(/
 let found=[],cur=0;
 function search(){const q=fold($('q').value.trim());found=q?sky.objects.map(o=>{const t=[nameOf(o),o.name,o.latin,o.id].filter(x=>typeof x==='string').map(fold);const s=Math.min(...t.map(x=>x===q?0:x.startsWith(q)?1:x.split(' ').some(w=>w.startsWith(q))?2:x.includes(q)&&q.length>2?3:9));return[s,o]}).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]):[];cur=0;paintResults(!!q)}
 function paintResults(open){$('results').hidden=!open;$('q').setAttribute('aria-expanded',open);$('results').innerHTML=found.length?found.map((o,i)=>`<li role="option" id="r${i}" data-r="${i}" aria-selected="${i===cur}">${esc(nameOf(o))}<span>${o.id==='Moon'?'Uydu':o.id==='Sun'?'Yıldız':KIND[o.kind]}</span></li>`).join(''):'<li>Sonuç yok</li>';found.length&&open?$('q').setAttribute('aria-activedescendant','r'+cur):$('q').removeAttribute('aria-activedescendant')}
+const openFind=o=>{$('find').classList.toggle('open',o);$('findBtn').setAttribute('aria-expanded',o)};$('findBtn').onclick=()=>{openFind(true);$('q').focus()};
 const choose=o=>{if(!o)return;$('q').value='';found=[];paintResults(false);$('q').blur();showObject(o,1)};
-$('q').addEventListener('input',search);$('q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=clamp(cur+(e.key==='ArrowDown'?1:-1),0,found.length-1);paintResults(true)}else if(e.key==='Enter')choose(found[cur]);else if(e.key==='Escape')paintResults(false)});
-$('results').addEventListener('pointerdown',e=>{e.preventDefault();const l=e.target.closest('[data-r]');if(l)choose(found[+l.dataset.r])});$('q').addEventListener('blur',()=>paintResults(false));
+$('q').addEventListener('input',search);$('q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=clamp(cur+(e.key==='ArrowDown'?1:-1),0,found.length-1);paintResults(true)}else if(e.key==='Enter')choose(found[cur]);else if(e.key==='Escape'){paintResults(false);$('q').blur()}});
+$('results').addEventListener('pointerdown',e=>{e.preventDefault();const l=e.target.closest('[data-r]');if(l)choose(found[+l.dataset.r])});$('q').addEventListener('blur',()=>{paintResults(false);openFind(false)});
 
 // ---- katmanlar
 const LN={lines:'Takımyıldız çizgileri',names:'Adlar',mw:'Samanyolu',grid:'Yükseklik ve yön ızgarası',ground:'Ufuk',air:'Hava ve gün ışığı',red:'Kırmızı gece ışığı'};
-function layersUI(){$('layers').innerHTML=Object.entries(LN).map(([k,n])=>`<label><input type="checkbox" id="l-${k}" data-k="${k}" ${layers[k]?'checked':''}>${n}</label>`).join('');$('redveil').hidden=!layers.red;document.body.classList.toggle('red',layers.red);need=true}
+let ask=null;const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,own=window.self===window.top&&!window.claude;
+const installUI=()=>app||!own?'':ask?'<button id="install" class="go">Uygulamayı yükle</button>':ios?'<p>Uygulama olarak eklemek için Safari’de Paylaş, ardından Ana Ekrana Ekle’yi seçin.</p>':'';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;layersUI()});addEventListener('appinstalled',()=>{ask=null;layersUI()});
+$('layers').addEventListener('click',e=>{if(e.target.id==='install'&&ask){ask.prompt();ask=null;layersUI()}});
+if(own&&'serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
+function layersUI(){$('layers').innerHTML=Object.entries(LN).map(([k,n])=>`<label><input type="checkbox" id="l-${k}" data-k="${k}" ${layers[k]?'checked':''}>${n}</label>`).join('')+installUI();$('redveil').hidden=!layers.red;document.body.classList.toggle('red',layers.red);need=true}
 $('layers').addEventListener('change',e=>{layers[e.target.dataset.k]=e.target.checked;$('redveil').hidden=!layers.red;document.body.classList.toggle('red',layers.red);save();need=true});
 $('layersBtn').onclick=()=>{const h=$('layers').hidden=!$('layers').hidden;$('layersBtn').setAttribute('aria-expanded',!h)};
 const zoomBy=k=>{const f=clamp((fly?fly.to.fov:view.fov)*k,8,130);if(fly)fly.to.fov=f;else goTo({fov:f},300)};
